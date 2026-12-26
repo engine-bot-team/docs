@@ -1,0 +1,65 @@
+---
+title: "Architektur & Infrastruktur"
+description: "Technischer Überblick über Web-Dashboard, Discord-Bot, Cluster-Orchestrator, Datenbanken, Redis und Media-Pipeline."
+icon: "server"
+---
+
+Engine Bot ist als verteilte, modulare Plattform aufgebaut. Das Web-Dashboard und der Discord-Bot laufen als eigenständige Dienste und teilen sich MongoDB, Redis sowie gemeinsame `@engine-bot-team/*`-Packages.
+
+## System-Architektur
+
+```mermaid
+flowchart LR
+  User["Mitglieder & Admins"] --> Web["Web & Dashboard (Next.js 16 / React 19)"]
+  Discord["Discord Gateway & API"] --> Bridge["Bot Orchestrator Bridge (galactic.ts)"]
+  Bridge --> I1["Bot Instance 1 (discord.js v14)"]
+  Bridge --> I2["Bot Instance N (discord.js v14)"]
+  Web --> Discord
+  Web --> Mongo["MongoDB"]
+  Web --> Redis["Redis 7"]
+  Bridge --> Redis
+  I1 --> Mongo
+  I1 --> Redis
+  I2 --> Mongo
+  I2 --> Redis
+  Web --> Media["Media & Image Pipeline"]
+  I1 --> Media
+```
+
+## Kernkomponenten
+
+### 1. Web & Dashboard (`web/`)
+- **Framework:** Next.js `16.4.6` (App Router, Standalone-Output) mit React `19` und TypeScript `5.8`
+- **Authentifizierung:** NextAuth `5.0.0-beta.25` mit Discord OAuth2 und JWT-Sessions
+- **Datenabruf & State:** TanStack React Query `5`, Zustand `5`
+- **UI & Styling:** Tailwind CSS `4`, Radix UI Primitives, HeroUI, Framer Motion, Hugeicons, Geist & Lexend Fonts
+- **Validierung & Infrastruktur:** Zod `3`, `mongodb`, `ioredis`
+- **Internationale Oberfläche:** eigenes i18n-System (`de`/`en`) mit Parity-Tests
+
+### 2. Discord Bot (`bot/`)
+- **Runtime:** Node.js `>= 22` mit TypeScript `6`
+- **Discord-Bibliothek:** `discord.js` `14.26.3`, `@discordjs/voice` `0.19.2`, `@discordjs/opus`
+- **Grafik & Audio:** `@napi-rs/canvas` für generierte Bilder/Banner
+- **Datenbanken & Cache:** `mongodb` `6`, `mongoose` `8`, `ioredis` `6`
+- **Logging:** `pino` (mit `pino-pretty` in der Entwicklung)
+- **Cluster-IPC:** `net-ipc` über den eigenen `galactic.ts`-Orchestrator
+
+### 3. Clustered Orchestrator (`bot/src/orchestrator/`)
+Für größere Deployments trennt Engine Bot die Koordination von den eigentlichen Worker-Prozessen:
+
+| Komponente | Startskript | Aufgabe |
+| --- | --- | --- |
+| **Bridge** | `npm run start:bridge` (`dist/orchestrator/bridge.js`) | Einzelne Koordinationsinstanz für Fleet-Management, Shards, Health und Recovery (Port `8500` + Status-Server auf Port `3001`) |
+| **Instance** | `npm run start:instance` (`dist/orchestrator/instance.js`) | Horizontal skalierbare Worker, die sich an der Bridge anmelden und Bot-Cluster-Prozesse hosten |
+| **Standalone** | `npm run start:standalone` (`dist/orchestrator/standalone.js`) | Einfacher Einzelprozess-Betrieb ohne separaten Bridge-/Instance-Cluster |
+
+### 4. Datenhaltung & Caching
+- **MongoDB:** Persistente Speicherung für Server-Konfigurationen, Fälle (Cases), Tickets, Transcripts, Team-Daten, Bewerbungen, Kalender, Schichten, Custom Commands, Economy, Counting und Verifizierungsstatus.
+- **Redis 7:** Optionales State-Backend für die Bridge (Observability), verteilte Locks (`distributedLock.ts`), Rate-Limiting, Discord-Caching sowie die **Media-Job-Queue** (`@enginebot/media-protocol`).
+
+### 5. Sicherheit & Datenschutz in der Infrastruktur
+- **Kein Klartext-IP-Speichern:** Bei der Verifizierung werden IPs über geheimnisgebundene Hashes verarbeitet (`verify-identity.ts`).
+- **Fail-Safe-Validierung:** Produktions-Umgebungsvariablen werden beim Start durch `validateProductionEnv()` geprüft.
+- **Rollen- und Scope-Schutz:** Dashboard-API-Routen prüfen die Discord-Guild-Rechte sowie granulare Scopes serverseitig.
+- **Signierte Medien-URLs:** Ablaufende Medien-URLs werden anhand ihrer Hex-`ex`-Signatur überwacht und rechtzeitig erneuert (`media-url.ts`).
+- **Test-Absicherung:** Unit-Tests in `web/` (`node --test`) und `bot/` (`node --test` + `vitest` / `probe.ts`).

@@ -23,13 +23,16 @@
       {
         "group": "Serververwaltung",
         "pages": [
+          "dashboard",
           {
             "group": "Kernmodule",
             "pages": [
               "modules",
               "modules/security",
               "modules/moderation",
-              "modules/community"
+              "modules/community",
+              "modules/team",
+              "modules/system"
             ]
           },
           {
@@ -38,13 +41,22 @@
               "builders/embed-builder",
               "builders/components-v2"
             ]
-          },
-          "dashboard"
+          }
+        ]
+      },
+      {
+        "group": "Architektur & Infrastruktur",
+        "pages": [
+          "infrastructure/overview",
+          "infrastructure/deployment",
+          "infrastructure/packages"
         ]
       },
       {
         "group": "Changelogs",
-        "pages": []
+        "pages": [
+          "changelogs/v1-0-0"
+        ]
       }
     ]
   },
@@ -57,7 +69,7 @@
     "primary": {
       "type": "button",
       "label": "Dashboard",
-      "href": "https://app.mintlify.com"
+      "href": "https://engine-bot.com/dashboard"
     }
   },
   "contextual": {

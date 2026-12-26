@@ -1,0 +1,93 @@
+---
+title: "Deployment & Betrieb"
+description: "Docker, Compose-Skalierung, erforderliche Umgebungsvariablen, Health-Checks und lokale Entwicklung."
+icon: "rocket"
+---
+
+Engine Bot ist für den Container-Betrieb mit Docker (`node:22-alpine`) und Docker Compose ausgelegt.
+
+## Bot-Cluster mit Docker Compose
+
+In `bot/docker-compose.yml` ist das geclusterte Deployment mit **Bridge**, **Instance** und **Redis 7** definiert:
+
+```bash
+# Cluster starten
+docker compose up -d
+
+# Worker-Instanzen horizontal skalieren
+docker compose up -d --scale instance=4
+```
+
+### Standard-Ports (Bot-Orchestrator)
+
+| Dienst | Port | Beschreibung |
+| --- | --- | --- |
+| `bridge` | `8500` (`BRIDGE_PORT`) | Interne IPC-Verbindung zwischen Bridge und Worker-Instanzen |
+| `bridge` (Status) | `3001` (`BRIDGE_STATUS_PORT`) | HTTP-Status-Server (optional abgesichert über `BRIDGE_STATUS_TOKEN`) |
+| `redis` | `6379` | Internes Redis-Backend (`--appendonly no`) |
+
+## Web-App Docker-Build (`web/Dockerfile`)
+
+Das Dashboard nutzt einen zweistufigen Multi-Stage-Build auf `node:22-alpine` mit Next.js Standalone-Output:
+
+- **Build-Stage:** Installiert Abhängigkeiten inkl. lokaler `packages/*` und privaten `@engine-bot-team/*`-Packages über GitHub Packages.
+- **Runtime-Stage:** Läuft als unprivilegierter Benutzer `nextjs` (`UID 1001`) auf Port `3000`.
+
+<Warning>
+  Übergib das Token für GitHub Packages bevorzugt als **BuildKit-Secret** und nicht fest in der Datei oder im Image-Layer:
+  ```bash
+  docker build --secret id=npm_token,env=NODE_AUTH_TOKEN .
+  ```
+</Warning>
+
+## Umgebungsvariablen (Referenz ohne Secrets)
+
+### Bot (`bot/.env`)
+
+| Variable | Zweck |
+| --- | --- |
+| `BOT_TOKEN` / `TOKEN` | Discord Bot Token |
+| `CLIENT_ID` | Discord Application / Client ID |
+| `MONGO_URI` | Verbindungs-URI zu MongoDB |
+| `MONGO_DB_NAME` | Name der Datenbank |
+| `MONGO_SERVER_SELECTION_TIMEOUT_MS` | Timeout für die MongoDB-Verbindung |
+| `REDIS_URL` | Verbindungs-URI zu Redis (z. B. `redis://redis:6379`) |
+| `BRIDGE_SECRET` | Gemeinsames Secret für Bridge und alle Instance-Worker |
+| `BRIDGE_HOST` / `BRIDGE_PORT` | Host und Port der Bridge (`8500`) |
+| `BRIDGE_STATUS_PORT` / `BRIDGE_STATUS_TOKEN` | Status-Server-Port (`3001`) und optionales Token |
+| `TOTAL_CLUSTERS` / `SHARDS_PER_CLUSTER` | Cluster- und Shard-Aufteilung |
+| `BRIDGE_NAMESPACE` | Namespace für Multi-Umgebungs-Trennung |
+| `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` | Twitch Helix API für das Social-Media-Modul |
+| `REGISTER_SETUP_COMMANDS` | `false` (Standard: Dashboard-Setup) oder `true` |
+| `HIDE_UNREGISTERED_COMMANDS` | Blendet nicht registrierte Befehle in `/help` aus |
+| `EMOJI_*` / `COLOR_*` | Optionale Custom-Emoji-IDs und Markenfarben |
+
+### Web (`web/.env`)
+
+| Variable | Zweck |
+| --- | --- |
+| `NEXTAUTH_URL` | Öffentliche Produktions-URL (z. B. `https://engine-bot.com`) |
+| `AUTH_SECRET` / `NEXTAUTH_SECRET` | Secret zur Signierung von Sessions |
+| `NEXT_PUBLIC_APP_URL` | Öffentliche Basis-URL für Links und Metadata |
+| `NEXT_PUBLIC_API_URL` | Basis-URL der API |
+| `NEXT_PUBLIC_ROOT_DOMAIN` | Root-Domain (z. B. `engine-bot.com`) |
+| `NEXT_PUBLIC_DISCORD_INVITE_URL` | OAuth2-Einladungslink für den Bot |
+| `DISCORD_BOT_TOKEN` | Bot-Token für serverseitige Discord-API-Aufrufe |
+| `REDIS_URL` | Redis-Verbindung (Fallback lokal: `redis://127.0.0.1:6379`) |
+
+<Note>
+  `validateProductionEnv()` in `web/lib/env.ts` prüft im Produktionsbetrieb automatisch fehlende kritische Variablen sowie versehentliche `localhost`-/`0.0.0.0`-Adressen in `NEXTAUTH_URL` und `NEXT_PUBLIC_APP_URL` und protokolliert Warnungen/Fehler in die Server-Konsole.
+</Note>
+
+## Tests ausführen
+
+```bash
+# Web-Unit-Tests (inkl. i18n-Parity, Verify, Team, Temp Voice, Counting, Honeypot)
+cd web && npm test
+
+# Bot-Unit-Tests
+cd bot && npm test
+
+# Bot-Probe-Integrationstests (Vitest)
+cd bot && npm run test:probe
+```

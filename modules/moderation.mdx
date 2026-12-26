@@ -1,26 +1,50 @@
 ---
 title: "Moderation"
-description: "Verwalte Moderationsaktionen und Fälle nachvollziehbar."
+description: "Moderations-Befehle, AutoMod, Fallakten (Cases), Quarantäne, Bildmoderation und Team-Statistiken."
 icon: "gavel"
 ---
 
-Engine Bot unterstützt dein Moderationsteam bei der täglichen Arbeit und hält Aktionen in Fällen nachvollziehbar fest.
+Engine Bot bietet ein strukturiertes Moderationssystem, das Aktionen im Team nachvollziehbar dokumentiert und Routineaufgaben automatisiert.
 
 <CardGroup cols={2}>
-  <Card title="Moderationsaktionen" icon="triangle-exclamation">
-    Führe standardisierte Aktionen aus und halte wichtige Entscheidungen konsistent.
+  <Card title="Moderations-Befehle" icon="hammer">
+    Standardisierte Aktionen (Ban, Kick, Timeout, Clear u. a.) mit Rollenprüfung über die gesetzte Moderator-Rolle.
   </Card>
-  <Card title="Fälle" icon="clipboard-list">
-    Nutze Fälle als zentrale Historie für Maßnahmen und Team-Kontext.
+  <Card title="Cases & Quarantäne" icon="clipboard-list">
+    Jede Maßnahme wird als Fall mit Historie gespeichert und ist im Dashboard durchsuchbar.
   </Card>
-  <Card title="Automod" icon="wand-magic-sparkles">
-    Reagiere automatisch auf definierte Regelverstöße und entlaste dein Team.
+  <Card title="AutoMod-Steuerung" icon="wand-magic-sparkles">
+    Erstelle, liste und lösche AutoMod-Regeln zentral über das Dashboard oder (optional) per Befehl.
   </Card>
-  <Card title="Berechtigungen" icon="user-shield">
-    Begrenze sensible Aktionen auf die Rollen, die sie tatsächlich benötigen.
+  <Card title="Staff Analytics" icon="chart-line">
+    Auswertung von Moderationsaktivitäten und Reaktionszeiten deines Teams.
   </Card>
 </CardGroup>
 
-## Empfohlene Konfiguration
+## Grundkonfiguration
 
-Definiere zuerst die Moderationsrollen und Log-Kanäle. Aktiviere danach Automod-Regeln schrittweise und prüfe die resultierenden Fälle regelmäßig.
+1. Öffne **Server-Statistiken → Servereinstellungen** (Zahnrad-Button oben rechts) und setze die **Moderator-Rolle**. Mitglieder mit dieser Rolle dürfen die erweiterten Moderations-Befehle verwenden.
+2. Lege unter **System → Logging** Log-Kanäle für Moderationsaktionen und AutoMod-Treffer fest.
+3. Stelle sicher, dass die **Engine Bot**-Rolle in der Hierarchie über den Rollen steht, die moderiert werden sollen.
+
+## AutoMod-Regeln
+
+Über `/dashboard/[guildId]/automod` verwaltest du Discord-AutoMod-Regeln übersichtlich in einer Oberfläche. Im Bot selbst existieren dafür die entsprechenden Handler (`createAutomod`, `listAutomod`, `deleteAutomod`), die bei Bedarf über `REGISTER_SETUP_COMMANDS=true` auch als Slash-Befehle registriert werden können.
+
+## Cases & Benutzer-Suche
+
+- **Cases** (`/dashboard/[guildId]/cases`): Zentrale Fallakte mit Übersicht über alle vergebenen Sanktionen, Gründe und ausführende Moderatoren.
+- **Benutzer-Suche** (`/dashboard/[guildId]/user-search`): Schnelles Nachschlagen von Nutzern inklusive Moderationshistorie und Status.
+- **Entbannungsanträge**: Unterstützt über den internen Bot-Manager (`unbanRequests.ts`).
+
+## Bildmoderation (Image Classifier)
+
+Für die automatische Prüfung von Bildern nutzt Engine Bot das eigene Package **`@engine-bot-team/image-classifier`** (siehe [Interne Packages](/infrastructure/packages)). Es abstrahiert Bildklassifikation über OpenAI Moderation mit strikter Validierung und typisierten Fehlern.
+
+## Staff Analytics
+
+Unter `/dashboard/[guildId]/staff-analytics` erhältst du Kennzahlen zur Aktivität deines Moderationsteams — etwa bearbeitete Fälle und Aktionen im gewählten Zeitraum.
+
+<Tip>
+  Prüfe nach Änderungen an der Moderator-Rolle immer den **Server-Check**. Er warnt automatisch, wenn Moderation aktiviert ist, aber noch keine Moderator-Rolle gesetzt wurde.
+</Tip>

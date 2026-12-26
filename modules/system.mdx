@@ -1,0 +1,52 @@
+---
+title: "System, Logging & Befehle"
+description: "Logging, Dashboard-Berechtigungen, Bot-Befehle, Mehrsprachigkeit und Cookie-/Biscuits-Verhalten."
+icon: "sliders"
+---
+
+In den System-Bereichen steuerst du die Grundfunktionen, Nachvollziehbarkeit und Zugriffsrechte deines Servers.
+
+## Logging (`/dashboard/[guildId]/logging`)
+
+Über das Logging protokollierst du alle wichtigen Ereignisse auf deinem Server strukturiert in dedizierte Discord-Kanäle (Nachrichten, Mitglieder, Kanäle, Rollen, Moderation, Sicherheit, Server-Änderungen).
+
+Das Dashboard bietet zudem eine geführte **Logging-Einrichtung** über `/api/discord/guilds/[guildId]/logging-setup`.
+
+## Berechtigungen (`/dashboard/[guildId]/permissions`)
+
+Administratoren können für jedes Teammitglied bzw. jede Discord-Rolle feingranular festlegen, welche Bereiche im Dashboard sichtbar oder bearbeitbar sind:
+
+- **Kein Zugriff:** Der Bereich wird in der Sidebar ausgeblendet.
+- **`view` (Ansehen):** Lesezugriff auf Statistiken und Konfiguration.
+- **`manage` (Verwalten):** Voller Schreibzugriff auf den jeweiligen Scope.
+
+Folgende Scopes steuern u. a. die Sichtbarkeit: `overview`, `modules`, `events`, `antiNuke`, `joinGuard`, `verify`, `moderation`, `automod`, `quarantine`, `analytics`, `tickets`, `voiceSupport`, `tempVoice`, `welcome`, `selfrole`, `roleAutomation`, `counting`, `suggestions`, `embeds`, `socialMedia`, `customCommands`, `economy`, `team`, `logging`, `permissions`.
+
+## Bot-Befehle im Überblick
+
+Standardmäßig sind Setup-Befehle deaktiviert (`REGISTER_SETUP_COMMANDS=false`), da das Dashboard der empfohlene Weg zur Konfiguration ist. Unabhängig davon enthält der Bot folgende Befehlsgruppen:
+
+| Gruppe | Befehle / Handler |
+| --- | --- |
+| **Utility** | `help`, `ping`, `stats`, `serverinfo`, `feedback`, `report`, `suggest` |
+| **Moderation** | `clear`, erweiterte Moderations-Befehle (`advancedModeration`) |
+| **Economy** | Konfigurierbare Economy-Befehle & Spiele (`economyCommands`, `gameMath`) |
+| **Admin / Setup (optional)** | `config`, `whitelist`, `lockdown`, `reset`, `giveaway`, `customcmd`, `sendselfrole`, `tempVoice`, `createAutomod`, `listAutomod`, `deleteAutomod`, `botavatar` |
+
+<Tip>
+  Mit `HIDE_UNREGISTERED_COMMANDS=true` blendet `/help` Befehle automatisch aus, die für die jeweilige Bot-Instanz nicht registriert sind.
+</Tip>
+
+## Mehrsprachigkeit (i18n)
+
+Engine Bot ist vollständig auf **Deutsch (`de`)** und **Englisch (`en`)** lokalisiert. Ein automatisierter Parity-Test (`web/tests/i18n-parity.test.ts`) stellt sicher, dass alle Namespaces in beiden Sprachen identische Keys besitzen und keine leeren Übersetzungen existieren.
+
+| Kontext | Sprachquelle |
+| --- | --- |
+| **Website & Dashboard** | Gespeichertes `eb-locale`-Cookie, sonst `Accept-Language`-Header |
+| **Web-Verifizierung (`/verify/*`)** | Immer direkt die System-/Browsersprache (`Accept-Language`) |
+| **Bot-Antworten auf einem Server** | Pro Server in den **Servereinstellungen** (`Deutsch` / `Englisch`) |
+
+### Easteregg: „Biscuits“ in Großbritannien
+
+Auf der Website werden englische Texte im Cookie-Banner, im Footer und in der Cookie-Richtlinie für Besucher aus Großbritannien (`en-GB` / `en-UK` oder Zeitzone `Europe/London` bei englischer Sprache) augenzwinkernd von **Cookies** zu **Biscuits** umbenannt. Technische Identifier wie `enginebot_cookie_consent` oder `NextAuth session cookie(s)` bleiben davon selbstverständlich unberührt.

@@ -1,36 +1,65 @@
 ---
 title: "Dashboard"
-description: "Verwalte deine Discord-Server aus einer zentralen Oberfläche."
+description: "Aufbau, Navigation, Berechtigungen und zentrale Verwaltungsfunktionen im Engine Bot Dashboard."
 icon: "layout-dashboard"
 ---
 
-Das Dashboard ist die zentrale Oberfläche von Engine Bot. Nach der Anmeldung siehst du die Server, die du verwalten darfst, und kannst direkt in die Konfiguration eines Servers wechseln.
+Das Dashboard ist die zentrale Schaltstelle von Engine Bot. Nach der Anmeldung über Discord zeigt es dir alle Server, die du verwalten darfst, samt Verbindungsstatus des Bots.
 
-## Dashboard-Bereiche
+## Aufbau der Sidebar
 
-<CardGroup cols={2}>
-  <Card title="Serverübersicht" icon="server">
-    Wechsle zwischen deinen verwaltbaren Discord-Servern und erkenne, ob Engine Bot bereits verbunden ist.
-  </Card>
-  <Card title="Module" icon="puzzle-piece" href="/modules">
-    Aktiviere oder deaktiviere Funktionen und öffne die jeweilige Detailkonfiguration.
-  </Card>
-  <Card title="Fälle und Logs" icon="clipboard-list">
-    Prüfe Moderationsfälle und nachvollziehbare Ereignisprotokolle.
-  </Card>
-  <Card title="Berechtigungen" icon="user-lock">
-    Lege fest, welche Rollen oder Teammitglieder Konfigurationen und Aktionen verwalten dürfen.
-  </Card>
-</CardGroup>
+Die Navigation passt sich automatisch an deine Berechtigungen an: Administratoren sehen alle Bereiche, während Teammitglieder mit eingeschränkten Dashboard-Rechten nur die für sie freigegebenen Scopes sehen.
 
-## Empfohlener Ablauf
+| Bereich | Route | Beschreibung |
+| --- | --- | --- |
+| **Module** | `/dashboard/[guildId]/modules` | Alle verfügbaren Module aktivieren, deaktivieren und direkt öffnen |
+| **Server-Statistiken** | `/dashboard/[guildId]/statistics` | Mitglieder, Boosts, Boost-Level, blockierte Raids/Nukes und verifizierte Nutzer |
+| **Servereinstellungen** | Modal in **Server-Statistiken** | Zeitzone, Moderator-Rolle und Bot-Sprache zentral in einem eigenen Fenster |
+| **Security** | `server-protection`, `anti-nuke`, `join-guard`, `verify` | Alle Schutz- und Verifizierungssysteme |
+| **Moderation** | `moderation`, `automod`, `cases`, `user-search`, `staff-analytics` | Moderationswerkzeuge, Fallhistorie und Team-Statistiken |
+| **Support** | `tickets`, `voice-support`, `temp-voice` | Ticket-System, Voice-Support und temporäre Sprachkanäle |
+| **Community** | `welcome`, `selfrole`, `role-automation`, `server-tag-role`, `counting`, `suggestions`, `giveaways`, `embeds`, `components`, `social-media`, `custom-commands`, `economy` | Onboarding, Rollen, Automatisierung, Builder und Interaktion |
+| **Team** | `team/*` | Vollständige Team-Verwaltung (Mitglieder, Bewerbungen, Kalender, Schichten, Aufgaben, Onboarding, Analysen) |
+| **System** | `logging`, `permissions` | Ereignis-Protokollierung und granulare Dashboard-Zugriffsrechte |
 
-1. Wähle einen Server aus.
-2. Prüfe, ob Engine Bot verbunden ist.
-3. Aktiviere die benötigten Module.
-4. Konfiguriere Rollen, Kanäle und Ausnahmen.
-5. Teste die Einstellungen und kontrolliere die Logs.
+<Tip>
+  Auf Desktop-Geräten kannst du die Sidebar oben mit dem **Pin-Icon** dauerhaft fixieren oder eingeklappt per Hover erweitern.
+</Tip>
+
+## Server-Statistiken & Servereinstellungen
+
+Die Seite **Server-Statistiken** bündelt alle Kennzahlen deines Servers:
+
+- **Server-Identität:** Icon, Name, Server-ID und Erstellungsdatum
+- **Kennzahlen:** Mitgliederanzahl, Server-Boosts, Boost-Level
+- **Sicherheits-Zähler:** blockierte Raids, blockierte Nukes und verifizierte Benutzer
+
+Die allgemeinen **Servereinstellungen** liegen bewusst **nicht** mehr direkt zwischen den Statistiken, sondern in einem eigenen Dialog-Fenster. Klicke oben rechts auf den Button **Servereinstellungen** (Zahnrad-Icon), um Folgendes zu ändern:
+
+- **Zeitzone** (z. B. `Europe/Berlin`, `Europe/London`, `UTC`, `America/New_York`)
+- **Moderator-Rolle** für erweiterte Moderations-Befehle
+- **Bot-Sprache** (`Deutsch` / `Englisch`)
+
+Änderungen werden erst über **Speichern** übernommen (`PATCH /api/dashboard/guilds/[guildId]/config/general`). Schließt du das Fenster mit **Abbrechen** oder über das `X`, werden ungespeicherte Änderungen verworfen.
+
+## Server-Check (Health)
+
+Der integrierte Server-Check (`guild-health.ts`) prüft automatisch deine Konfiguration und meldet konkrete Probleme mit direktem Link zum betroffenen Modul:
+
+- Ob der Bot überhaupt auf dem Server ist
+- Fehlende Bot-Berechtigungen in Discord
+- Zu niedrige **Rollen-Hierarchie** des Bots
+- Gelöschte oder nicht mehr existierende Kanäle und Rollen
+- Unvollständige Modul-Konfigurationen (z. B. aktive Verifizierung ohne Rolle, verwaltete Integrationsrolle, fehlender Voice-Support-Wartebereich oder fehlender Honeypot-Kanal)
+
+## Persönliche Einstellungen
+
+Über das Zahnrad-Icon unten links in der Sidebar erreichst du `/settings` für deine persönlichen Dashboard-Präferenzen (Design/Theme, kompakter Modus, reduzierte Bewegung). Diese optionalen UI-Einstellungen werden nur gespeichert, wenn du im Cookie-Banner **Alle akzeptieren** gewählt hast.
+
+## Dashboard-Berechtigungen (Scopes)
+
+Über `/dashboard/[guildId]/permissions` kannst du festlegen, welche Discord-Rollen oder Teammitglieder Zugriff auf bestimmte Bereiche des Dashboards erhalten. Pro Scope werden die Stufen **kein Zugriff**, **Ansehen** (`view`) oder **Verwalten** (`manage`) vergeben. Der Bereich **Berechtigungen** selbst bleibt Administratoren vorbehalten.
 
 <Warning>
-  Änderungen an Moderation und Server-Schutz können direkt das Verhalten deines Servers beeinflussen. Prüfe vor dem Speichern immer Zielrollen, Kanäle und Ausnahmen.
+  Änderungen an Sicherheit, AutoMod und Berechtigungen wirken sich unmittelbar auf deinen Live-Server aus. Überprüfe Zielrollen, Kanäle und Ausnahmen vor dem Speichern.
 </Warning>

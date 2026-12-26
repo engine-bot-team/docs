@@ -1,37 +1,61 @@
 ---
 title: "Erste Schritte"
-description: "Richte Engine Bot für deinen Discord-Server ein."
+description: "Richte Engine Bot in wenigen Minuten vollständig für deinen Discord-Server ein."
 icon: "rocket"
 ---
 
-Mit Engine Bot konfigurierst du deinen Server über das Dashboard. Du brauchst einen Discord-Account und die Berechtigung, den gewünschten Server zu verwalten.
+Mit Engine Bot konfigurierst du deinen Server vollständig über das Dashboard. Im Standardbetrieb sind Setup-Befehle im Chat deaktiviert (`REGISTER_SETUP_COMMANDS=false`), damit sämtliche Einstellungen sauber und nachvollziehbar an einer Stelle liegen.
 
 ## Voraussetzungen
 
-- Einen Discord-Account
-- Einen Discord-Server, den du verwalten darfst
-- Die Berechtigung, Bots zu deinem Server hinzuzufügen
+- Einen **Discord-Account**
+- Einen **Discord-Server**, auf dem du die Berechtigung **Server verwalten** (`MANAGE_GUILD`) oder **Administrator** besitzt
+- Die Berechtigung, Bots über Discord OAuth2 einzuladen
 
 ## Engine Bot einrichten
 
 <Steps>
   <Step title="Mit Discord anmelden">
-    Öffne das Dashboard und melde dich mit deinem Discord-Account an. Engine Bot liest die Server aus, die du verwalten darfst.
+    Öffne [engine-bot.com/dashboard](https://engine-bot.com/dashboard) und melde dich per Discord OAuth2 an. Das Dashboard nutzt NextAuth v5 mit JWT-basierten Sessions und lädt automatisch alle Server, die du verwalten darfst.
   </Step>
-  <Step title="Server auswählen">
-    Wähle den Server aus, den du konfigurieren möchtest. Das Dashboard prüft, ob Engine Bot bereits auf dem Server vorhanden ist.
+  <Step title="Server auswählen und Bot einladen">
+    Wähle deinen Server in der Übersicht aus. Ist Engine Bot noch nicht auf dem Server, starte den Einladungs-Link über das Dashboard. Prüfe die angeforderten Berechtigungen und bestätige die Autorisierung.
   </Step>
-  <Step title="Engine Bot hinzufügen">
-    Falls der Bot noch fehlt, füge ihn über den Discord-Autorisierungsablauf hinzu. Prüfe die angeforderten Berechtigungen vor der Bestätigung.
+  <Step title="Rollen-Hierarchie prüfen">
+    Verschiebe die **Engine Bot**-Rolle in den Discord-Servereinstellungen über alle Rollen, die der Bot verwalten oder vergeben soll (z. B. Verifizierungs-, Selfrole- oder Automationsrollen). Andernfalls schlägt die Rollenvergabe fehl.
   </Step>
-  <Step title="Module aktivieren">
-    Öffne **Module** und aktiviere die Funktionen, die du benötigst. Starte mit Moderation und Server-Schutz, bevor du Community-Module einrichtest.
+  <Step title="Grund-Einstellungen festlegen">
+    Öffne im Dashboard **Server-Statistiken** und klicke oben rechts auf **Servereinstellungen**. Dort stellst du in einem eigenen Modal-Fenster drei Grundeinstellungen ein:
+    - **Zeitzone** (z. B. `Europe/Berlin`) — wird unter anderem für Support-Zeiten im Voice-Support genutzt
+    - **Moderator-Rolle** — legt fest, welche Rolle erweiterte Moderations-Befehle verwenden darf
+    - **Bot-Sprache** (`Deutsch` oder `Englisch`) — bestimmt, in welcher Sprache der Bot auf dem Server antwortet
   </Step>
-  <Step title="Konfiguration testen">
-    Sende eine Testnachricht oder löse einen sicheren Testfall aus. Prüfe anschließend Logs und Dashboard-Status.
+  <Step title="Setup-Wizard oder Module starten">
+    Nutze den **Setup-Wizard** unter `/dashboard/[guildId]/setup` für schnelle Modul-Vorschläge oder aktiviere Module gezielt unter **Module**. Empfohlene Reihenfolge:
+    1. **Logging** (damit alle späteren Aktionen nachvollziehbar sind)
+    2. **Sicherheit** (`Server Protection`, `Anti-Nuke`, `Join Guard`, `Verifizierung`)
+    3. **Moderation** (`Moderator-Rolle`, `AutoMod`, `Cases`)
+    4. **Support & Community** (`Tickets`, `Welcome`, `Selfrole`, etc.)
+  </Step>
+  <Step title="Server-Check und Testlauf durchführen">
+    Prüfe im Dashboard-Check, ob der Bot alle benötigten Rechte besitzt, alle konfigurierten Kanäle und Rollen noch existieren und keine Warnungen offen sind. Teste neue Regeln anschließend mit einem Test-Account oder in einem Testkanal.
   </Step>
 </Steps>
 
+## Empfohlene Checkliste nach dem Start
+
+| Bereich | Empfehlung |
+| --- | --- |
+| **Rollen-Hierarchie** | Bot-Rolle über Verifizierungs-, Selfrole- und Moderationsrollen platzieren |
+| **Logging** | Dedizierte Log-Kanäle in einer nur für das Team sichtbaren Kategorie anlegen |
+| **Moderation** | Moderator-Rolle in den **Servereinstellungen** setzen |
+| **Verifizierung** | Zielrolle prüfen (keine von Integrationen verwaltete Rolle!) |
+| **Sicherheit** | Vor dem Scharfschalten von Anti-Nuke/Lockdown vertraute Rollen & Bots auf die Whitelist setzen |
+
 <Tip>
-  Aktiviere neue Schutz- und Moderationsregeln zunächst mit einer kleinen Zielgruppe. So kannst du Rollen, Kanäle und Ausnahmen kontrolliert prüfen.
+  Aktiviere strenge Automod- oder Anti-Nuke-Schwellenwerte zunächst mit milden Aktionen und prüfe die ersten Einträge im Logging-Kanal. So vermeidest du unnötige Fehlauslösungen bei bestehenden Bots oder Team-Aktionen.
 </Tip>
+
+<Note>
+  Die Website-Oberfläche folgt deiner gewählten Sprache (Deutsch oder Englisch). Die **Web-Verifizierung** (`/verify/[guildId]`) erkennt die Sprache dagegen automatisch anhand deiner System- bzw. Browsersprache (`Accept-Language`).
+</Note>

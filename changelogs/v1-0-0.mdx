@@ -1,0 +1,23 @@
+---
+title: "Version 1.0 – Aktueller Stand"
+description: "Überblick über neue Funktionen, Dashboard-Verbesserungen und Dokumentationserweiterungen."
+icon: "clock-rotate-left"
+---
+
+## Dashboard & Einstellungen
+
+- **Servereinstellungen ausgelagert:** Zeitzone, Moderator-Rolle und Bot-Sprache wurden aus dem Bereich **Server-Statistiken** entfernt und in ein eigenes Modal-Fenster (**Servereinstellungen**-Button mit Zahnrad-Icon im Header) verschoben.
+- **Sauberes Speichern & Verwerfen:** Änderungen im Modal werden erst über **Speichern** übernommen; Abbrechen oder Schließen setzt ungespeicherte Änderungen zurück.
+
+## Web-Verifizierung & Internationalisierung
+
+- **Automatische Systemsprache:** Sämtliche Web-Verifizierungsseiten (`/verify`, `/verify/[guildId]` sowie `/verify/roblox/*`) erkennen Deutsch und Englisch direkt anhand der System-/Browsersprache (`Accept-Language`).
+- **Robuste Spracherkennung:** `detectLocale()` wertet alle Einträge in `Accept-Language` in Prioritätsreihenfolge aus.
+- **Roblox-Statusseiten lokalisiert:** Erfolgs- und Fehlerseiten der Roblox-Verifizierung nutzen nun vollständig `de`/`en`-Übersetzungen.
+- **UK-Easteregg (`Biscuits`):** Besucher aus Großbritannien (`en-GB` / `en-UK` bzw. `Europe/London` bei englischer Sprache) sehen im Cookie-Banner, im Footer und in der Cookie-Richtlinie **Biscuits** statt **Cookies**.
+
+## Dokumentation
+
+- Ausführliche Dokumentation für sämtliche **Kernmodule**, das **Team-System** und den **System-/Betriebs-Bereich**.
+- Neuer Bereich **Architektur & Infrastruktur** mit Systemdiagramm, Docker-/Cluster-Deployment (`galactic.ts`), Umgebungsvariablen-Referenz und Übersicht aller internen `@engine-bot-team/*`-Packages.
+- Kaputte Links auf das Dashboard (`https://engine-bot.com/dashboard`) und die Changelogs behoben.

@@ -1,33 +1,81 @@
 ---
 title: "Sicherheit und Schutz"
-description: "Schütze deinen Discord-Server vor destruktiven Aktionen und Raid-Angriffen."
+description: "Anti-Nuke, Anti-Raid, Join Guard, Lockdown, Honeypot sowie Website- und Roblox-Verifizierung ausführlich erklärt."
 icon: "shield-halved"
 ---
 
-Engine Bot bündelt mehrere Schutzmodule für kritische Serverereignisse.
+Engine Bot kombiniert mehrere ineinandergreifende Schutzmechanismen, um deinen Discord-Server vor Raids, kompromittierten Team-Accounts, Spam-Bots und Mehrfach-Accounts zu schützen.
 
 <CardGroup cols={2}>
-  <Card title="Anti-Nuke" icon="bomb">
-    Reagiere auf verdächtige Massenaktionen wie das Löschen von Kanälen oder Rollen.
+  <Card title="Server Protection" icon="shield">
+    Event-Überwachung in Echtzeit für kritische Änderungen an Kanälen, Rollen, Emojis und Mitgliedern.
   </Card>
-  <Card title="Anti-Raid" icon="shield-virus">
-    Erkenne ungewöhnliche Beitrittsmuster und reduziere das Risiko koordinierter Angriffe.
+  <Card title="Anti-Nuke" icon="bomb">
+    Erkennt destruktive Massenaktionen (Löschen von Kanälen/Rollen, Massen-Bans) und greift automatisch ein.
   </Card>
   <Card title="Join Guard" icon="right-to-bracket">
-    Kontrolliere neue Beitritte und leite verdächtige Nutzer in definierte Schutzabläufe.
+    Überwacht neue Beitritte, erkennt Raid-Wellen und wendet konfigurierte Schutzmaßnahmen an.
   </Card>
-  <Card title="Quarantäne" icon="user-lock">
-    Begrenze den Zugriff auffälliger Nutzer, bevor dein Team den Fall geprüft hat.
+  <Card title="Honeypot & Lockdown" icon="lock">
+    Lockt Spambots mit einer Falle an und erlaubt im Notfall den sofortigen Server-Lockdown.
   </Card>
 </CardGroup>
 
-## Schutzmaßnahmen konfigurieren
+## Anti-Nuke & Server Protection
 
-1. Öffne im Server-Dashboard den Bereich für Sicherheit.
-2. Aktiviere die gewünschten Schutzmodule.
-3. Lege Ausnahmen, Zielrollen und betroffene Kanäle fest.
-4. Prüfe die Aktionen über Logs und Testfälle.
+Die Event-Überwachung reagiert auf kritische Discord-Audit- und Gateway-Events (z. B. `channelCreate`, `channelDelete`, `channelUpdate`, `roleCreate`, `roleDelete`, `guildBanAdd`, `guildEmojiCreate`, `guildEmojiDelete`).
+
+### Einrichtung
+
+1. Öffne **Security → Server Protection** oder **Anti-Nuke** im Dashboard.
+2. Hinterlege zuerst deine **Whitelists / Freigaben** für vertrauenswürdige Admins und andere Bots, damit reguläre Verwaltungsaktionen nicht blockiert werden.
+3. Konfiguriere Schwellenwerte und Aktionen für kritische Events.
+4. Hinterlege einen geschützten Log-Kanal für Sicherheitsmeldungen.
+5. Teste den Status im **Server-Check**, um sicherzustellen, dass die Bot-Rolle hoch genug steht.
+
+## Honeypot
+
+Der Honeypot ist ein spezieller Kanal, den normale Mitglieder nicht nutzen sollen. Schreibt ein Account (typischerweise ein kompromittierter Account oder Spam-Bot) in diesen Kanal, greift die konfigurierte Schutzreaktion automatisch.
+
+- Der Kanal kann automatisch erstellt oder manuell ausgewählt werden.
+- Wird das Honeypot-Modul deaktiviert, räumt Engine Bot automatisch erstellte und markierte Kanäle sauber wieder auf. Vom Besitzer manuell gewählte Kanäle bleiben unberührt.
+
+## Lockdown
+
+Über den `/lockdown`-Befehl (oder das Dashboard) können berechtigte Admins den Server im Ernstfall sofort abriegeln und danach kontrolliert wieder freigeben.
+
+## Verifizierung (Website & Roblox)
+
+Engine Bot unterstützt ein flexibles Verifizierungssystem, das über ein Panel in Discord gestartet wird und über das Web-Dashboard verwaltet wird (`/dashboard/[guildId]/verify`).
+
+### Website-Verifizierung (`/verify/[guildId]`)
+
+Beim Klick auf den Verifizierungs-Button in Discord gelangt das Mitglied auf die dedizierte Seite `/verify/[guildId]`:
+
+1. **Discord-Anmeldung (OAuth2):** Das Mitglied meldet sich mit seinem Discord-Account an.
+2. **Konfigurations- und Mitgliedsprüfung:** Der Server prüft, ob Verifizierung aktiv ist, der Modus `website` lautet, der Benutzer Mitglied des Servers ist und ob der Bot noch auf dem Server ist.
+3. **Rollen-Hierarchie-Prüfung:** Der Bot prüft vorab, ob seine höchste Rolle über der Zielrolle liegt.
+4. **Optionale Sicherheits-Checks:**
+   - **Captcha:** Cloudflare **Turnstile** oder **reCAPTCHA**
+   - **VPN-/Proxy-Prüfung:** Blockiert bekannte VPN- und Proxy-Verbindungen (inkl. konfigurierbarem Fail-Closed/Fail-Open-Verhalten bei Ausfall des Prüf-Anbieters)
+   - **Ein Account pro Person:** Erkennt Mehrfach-Accounts anhand eines gehashten, geheimnisgebundenen Fingerprints (ohne Klartext-IPs zu speichern)
+5. **Rollenvergabe:** Nach erfolgreicher Prüfung vergibt der Bot die konfigurierte Verifizierungsrolle und speichert den Status.
+
+### Automatische Sprache nach System-/Browsersprache
+
+Alle Web-Verifizierungsseiten (`/verify`, `/verify/[guildId]` sowie `/verify/roblox/*`) erkennen die Sprache **automatisch anhand der System- bzw. Browsersprache** (`Accept-Language`) — unabhängig von einem eventuell gesetzten Website-Cookie:
+
+- `de` / `de-*` → **Deutsch**
+- `en` / `en-*` → **Englisch**
+- Andere Sprachen fallen standardmäßig auf **Englisch** zurück.
+
+### Roblox-Verifizierung
+
+Zusätzlich zur Website-Verifizierung bietet Engine Bot eine Roblox-OAuth-Verifizierung über:
+- Start: `/api/verify/roblox/start`
+- Callback: `/api/verify/roblox/callback`
+- Statusseiten: `/verify/roblox/success`, `/verify/roblox/error`, `/verify/roblox/already-verified`
 
 <Warning>
-  Gib Engine Bot nur die Berechtigungen, die für deine aktivierten Schutzmodule erforderlich sind. Prüfe besonders Administrator- und Rollenberechtigungen.
+  Verwende für die Verifizierung niemals eine Rolle, die von einer Discord-Integration verwaltet wird (z. B. Boost- oder Bot-Rollen). Der Bot kann solche Rollen technisch nicht vergeben.
 </Warning>

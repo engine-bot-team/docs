@@ -1,28 +1,62 @@
 ---
-title: "Community-Module"
-description: "Baue klare Abläufe für Support, Onboarding und Beteiligung auf."
+title: "Community & Support"
+description: "Tickets, Voice Support, Temp Voice, Welcome, Selfrole, Rollen-Automation, Counting, Suggestions, Giveaways, Social Media, Custom Commands und Economy."
 icon: "people-group"
 ---
 
-Mit den Community-Modulen gestaltest du wiederkehrende Abläufe für Mitglieder und dein Team.
+Die Community- und Support-Module decken den kompletten Alltag eines aktiven Discord-Servers ab — vom ersten Willkommensgruß bis zum strukturierten Ticket-Support.
+
+## Support-Systeme
+
+### Tickets (`/dashboard/[guildId]/tickets`)
+Das Ticket-System ist modular aufgebaut und unterstützt:
+- **Panels:** Frei konfigurierbare Ticket-Panels, die direkt in Discord-Kanäle ausgeliefert werden (`POST .../tickets/panels/[panelId]/deliver`).
+- **Kategorien:** Getrennte Ticket-Kategorien für Support, Bewerbungen, Meldungen usw.
+- **Blacklist:** Sperren einzelner Nutzer von der Ticket-Erstellung.
+- **Transcripts:** Gespeicherte Gesprächsverläufe, die im Dashboard einsehbar sind (`.../tickets/transcripts/[ticketId]`).
+
+### Voice Support (`/dashboard/[guildId]/voice-support`)
+Automatisiert deinen Sprach-Support:
+- Konfigurierbarer **Wartebereich** (Voice-Kanal)
+- **Ansage-Kanal** für eingehende Support-Anfragen
+- **Ping- / Dienst-Rolle**, damit nur aktive Supporter benachrichtigt werden
+- Berücksichtigt die in den **Servereinstellungen** festgelegte **Zeitzone** für Support-Zeiten
+
+### Temp Voice (`/dashboard/[guildId]/temp-voice`)
+Erstellt dynamische Sprachkanäle, sobald ein Mitglied den Setup-Kanal betritt:
+- Standardwerte für Benutzerlimit (`0–99`, wobei `0` unbegrenzt bedeutet)
+- Konfigurierbare Löschverzögerung (`0–600` Sekunden, Standard: `30`)
+- Blockierte Benutzer (`blockedUserIds`)
+- Automatische Bereinigung leerer temporärer Kanäle
+
+## Onboarding & Rollen
 
 <CardGroup cols={2}>
-  <Card title="Tickets" icon="ticket">
-    Erstelle strukturierte Support-Kanäle und organisiere Anfragen deines Servers.
+  <Card title="Welcome & Bye" icon="hand">
+    Begrüßungs- und Abschiedsnachrichten mit konfigurierbaren Kanälen und visuellem Panel-Builder (`/dashboard/[guildId]/welcome`).
   </Card>
-  <Card title="Welcome" icon="hand">
-    Begrüße neue Mitglieder mit konfigurierbaren Nachrichten und Panels.
+  <Card title="Selfrole" icon="tags">
+    Rollen-Emoji-Paare als interaktives Panel, über das sich Mitglieder selbst Rollen geben können (`/dashboard/[guildId]/selfrole`).
   </Card>
-  <Card title="Giveaways" icon="gift">
-    Organisiere Gewinnspiele direkt in deiner Community.
+  <Card title="Rollen-Automation" icon="link">
+    Regelbasierte automatische Rollenvergabe für wiederkehrende Server-Abläufe (`/dashboard/[guildId]/role-automation`).
   </Card>
-  <Card title="Suggestions" icon="lightbulb">
-    Sammle Vorschläge und mache Community-Feedback sichtbar.
-  </Card>
-  <Card title="Self-Roles" icon="tags">
-    Lass Mitglieder passende Rollen über definierte Auswahlmöglichkeiten erhalten.
-  </Card>
-  <Card title="Verify" icon="user-check">
-    Ergänze deinen Onboarding-Prozess um einen Verifizierungsablauf.
+  <Card title="Server Tag Rolle" icon="id-card">
+    Vergibt automatisch eine Rolle, wenn Mitglieder den konfigurierten Server-Tag nutzen (`/dashboard/[guildId]/server-tag-role`).
   </Card>
 </CardGroup>
+
+## Interaktion & Unterhaltung
+
+| Modul | Route | Beschreibung |
+| --- | --- | --- |
+| **Counting** | `/dashboard/[guildId]/counting` | Zählspiel in einem dedizierten Kanal mit konfigurierbaren Regeln |
+| **Suggestions** | `/dashboard/[guildId]/suggestions` | Vorschläge der Community sammeln, bestätigen und strukturiert im Kanal verwalten |
+| **Giveaways** | `/dashboard/[guildId]/giveaways` | Gewinnspiele erstellen, verwalten und automatisch auslosen |
+| **Social Media** | `/dashboard/[guildId]/social-media` | Benachrichtigungen für Social-Media-Kanäle (u. a. **Twitch Helix API**), inklusive Vorschau- und Test-Versand |
+| **Custom Commands** | `/dashboard/[guildId]/custom-commands` | Eigene Trigger-Nachrichten und Befehle ohne Programmieren |
+| **Economy** | `/dashboard/[guildId]/economy` | Server-Währung, Balance und Spiele — jeder einzelne Befehl lässt sich gezielt ein- oder ausschalten |
+
+<Tip>
+  Nutze nach dem Einrichten von **Welcome**, **Selfrole**, **Voice Support**, **Temp Voice** oder **Suggestions** den **Server-Check**. Er prüft sofort, ob alle ausgewählten Kanäle und Rollen gültig sind und der Bot ausreichende Rechte hat.
+</Tip>

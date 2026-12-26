@@ -1,0 +1,39 @@
+---
+title: "Team-System"
+description: "Organisiere Teammitglieder, Bewerbungen, Schichten, Kalender, Aufgaben und Onboarding direkt im Dashboard."
+icon: "users"
+---
+
+Engine Bot bringt eine vollständige Team-Management-Suite mit, die speziell auf größere Discord-Communities und Support-Teams zugeschnitten ist.
+
+## Bereiche im Team-System
+
+| Bereich | Route | Funktion |
+| --- | --- | --- |
+| **Team Übersicht** | `/dashboard/[guildId]/team` | Zentrale Zusammenfassung über offene Aufgaben, Schichten, Bewerbungen und Team-Status |
+| **Teammitglieder** | `/dashboard/[guildId]/team/members` | Verwaltung des Teams, Rollen und Status |
+| **Bewerbungen** | `/dashboard/[guildId]/team/applications` | Eingang, Prüfung und Status-Übergänge von Bewerbungen |
+| **Kalender** | `/dashboard/[guildId]/team/calendar` | Termine, wiederkehrende Events (inkl. Ausnahmen), RSVP-Kapazität und Wartelisten |
+| **Schichtplan** | `/dashboard/[guildId]/team/shifts` | Planung von Support-Schichten mit automatischer Konflikterkennung |
+| **Aufgaben** | `/dashboard/[guildId]/team/tasks` | Team-Aufgaben zuweisen, verfolgen und abschließen |
+| **Onboarding** | `/dashboard/[guildId]/team/onboarding` | Einarbeitungs-Abläufe für neue Teammitglieder |
+| **Team-Analysen** | `/dashboard/[guildId]/team/analytics` | Auswertungen zu Aktivität und Auslastung (`analytics`-Scope) |
+| **Team-Einstellungen** | `/dashboard/[guildId]/team/settings` | Konfiguration von Bewerbungsportal, Benachrichtigungen und Regeln |
+
+## Öffentliches Bewerbungsportal
+
+Bewerber können sich über öffentliche Endpunkte direkt bewerben — auch ohne Dashboard-Zugriff:
+
+- **Bewerbungsportal:** `/api/public/team/[slug]`
+- **Bewerbung absenden:** `POST /api/public/team/[slug]/apply`
+- **Status abrufen (Token-basiert):** `/api/public/team/[slug]/applications/[token]`
+- **Datei-Upload:** `POST /api/public/team/[slug]/upload`
+
+Die Statusübergänge einer Bewerbung sind deterministisch abgesichert, sodass ungültige oder doppelte Übergänge blockiert werden.
+
+## Automatisierte Planung & Validierung
+
+- **Wiederkehrende Kalender-Events:** Unterstützt wöchentliche Serien inklusive Ausnahmen für einzelne Termine.
+- **RSVP & Warteliste:** Begrenzt Teilnehmerzahlen zuverlässig und verwaltet Nachrücker automatisch.
+- **Schicht-Konflikte:** Erkennt Überschneidungen automatisch und berücksichtigt dabei auch getauschte Schichten korrekt.
+- **Benutzerfreundliche Validierung:** Optionale Felder und Zahlenfelder (auch als String) werden fehlertolerant normalisiert und mit verständlichen Meldungen validiert.

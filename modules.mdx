@@ -1,32 +1,47 @@
 ---
 title: "Module"
-description: "Finde die passende Engine-Bot-Funktion für deinen Server."
+description: "Alle verfügbaren Engine-Bot-Module im Überblick – modular aktivierbar pro Server."
 icon: "puzzle-piece"
 ---
 
-Engine Bot ist modular aufgebaut. Du kannst einzelne Funktionen unabhängig voneinander aktivieren und ihre Einstellungen pro Server anpassen.
+Engine Bot ist strikt modular aufgebaut. Jedes Modul lässt sich pro Server einzeln aktivieren, deaktivieren und unabhängig konfigurieren. So bleibt dein Server schlank und dein Team sieht nur die Funktionen, die ihr wirklich nutzt.
 
 <CardGroup cols={3}>
+  <Card title="Sicherheit & Schutz" icon="shield-halved" href="/modules/security">
+    Server Protection, Anti-Nuke, Anti-Raid, Join Guard, Lockdown, Honeypot und Verifizierung.
+  </Card>
   <Card title="Moderation" icon="gavel" href="/modules/moderation">
-    Moderationsaktionen, Fälle und zentrale Einstellungen für dein Team.
+    Moderations-Befehle, AutoMod, Cases, Benutzer-Suche, Bildmoderation und Staff-Statistiken.
   </Card>
-  <Card title="Sicherheit" icon="shield-halved" href="/modules/security">
-    Anti-Nuke, Anti-Raid, Join Guard und weitere Schutzmechanismen.
+  <Card title="Community & Support" icon="people-group" href="/modules/community">
+    Tickets, Voice Support, Temp Voice, Welcome, Selfrole, Rollen-Automation, Counting, Suggestions, Giveaways, Social Media, Custom Commands und Economy.
   </Card>
-  <Card title="Community" icon="people-group" href="/modules/community">
-    Tickets, Welcome, Giveaways, Suggestions und Self-Roles.
+  <Card title="Team-System" icon="users" href="/modules/team">
+    Teammitglieder, Bewerbungsportal, Kalender, Schichtplan, Aufgaben, Onboarding und Team-Analysen.
   </Card>
-  <Card title="Logging" icon="file-lines">
-    Ereignisse aus deinem Server strukturiert protokollieren.
+  <Card title="System & Betrieb" icon="sliders" href="/modules/system">
+    Logging, Berechtigungen, Server-Check, Bot-Befehle und Mehrsprachigkeit.
   </Card>
-  <Card title="Social Media" icon="share-nodes">
-    Social-Media-Aktivitäten in deine Server-Kommunikation einbinden.
-  </Card>
-  <Card title="Voice Support" icon="headset">
-    Sprachbasierte Support-Abläufe für deine Community.
+  <Card title="Builder" icon="pen-to-square" href="/builders/embed-builder">
+    Embed Builder und Components V2 Builder für professionelle Discord-Nachrichten.
   </Card>
 </CardGroup>
 
+## Modul-Übersicht nach Kategorie
+
+| Kategorie | Enthaltene Module |
+| --- | --- |
+| **Sicherheit** | Server Protection (Event-Überwachung), Anti-Nuke, Join Guard, Lockdown, Honeypot, Website-Verifizierung, Roblox-Verifizierung |
+| **Moderation** | Moderations-Befehle, AutoMod-Steuerung, Cases (Fallakte), Quarantäne, Benutzer-Suche, Team-/Staff-Statistiken, Bildmoderation |
+| **Support** | Ticket-System (Panels, Kategorien, Blacklist, Transcripts), Voice Support (Wartebereich & Dienststatus), Temp Voice (dynamische Sprachkanäle) |
+| **Community** | Welcome & Bye, Selfrole, Server Tag Rolle, Rollen-Automation, Counting, Suggestions, Giveaways, Social Media (Twitch u. a.), Custom Commands, Economy |
+| **Team** | Team-Übersicht, Teammitglieder, Bewerbungen (inkl. öffentlichem Portal), Kalender, Schichtplan, Aufgaben, Onboarding, Team-Analysen, Team-Einstellungen |
+| **System** | Logging, Dashboard-Berechtigungen, Server-Check, Server-Statistiken & Servereinstellungen |
+
 <Tip>
-  Ein Modul zu deaktivieren entfernt nicht automatisch deine bestehenden Discord-Nachrichten. Prüfe nach Änderungen die betroffenen Kanäle und Panels.
+  Ein Modul zu deaktivieren löscht nicht automatisch bereits gesendete Discord-Nachrichten oder Panels. Ausnahme: Beim Deaktivieren des Honeypots werden automatisch erstellte Honeypot-Kanäle gezielt aufgeräumt, sofern sie markiert oder unverändert sind.
 </Tip>
+
+<Note>
+  Falls du nicht sicher bist, welche Module du brauchst, nutze den **Setup-Wizard** unter `/dashboard/[guildId]/setup`. Er schlägt dir anhand weniger Fragen passende Module vor.
+</Note>
